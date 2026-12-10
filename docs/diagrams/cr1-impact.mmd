@@ -1,0 +1,11 @@
+flowchart LR
+  UI[AuthModal / будущая форма восстановления]
+  API[auth router FastAPI]
+  DB[(PostgreSQL users)]
+  Mail[Почта SMTP - будущая версия]
+
+  UI -->|сейчас: login / register| API
+  UI -.->|CR-1 потом: запрос сброса| API
+  API -->|хеш пароля bcrypt| DB
+  API -->|JWT access / refresh| UI
+  API -.->|письмо со ссылкой| Mail
