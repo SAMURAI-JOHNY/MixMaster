@@ -6,19 +6,29 @@
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-11 — выпуск lab-6
+
 ### Added
 
-- ЛР4: тесты контракта `POST /api/v1/cocktails/` (T-1 успех, T-2 ошибка 403) и unit-тесты `validate_file_meta`.
-- Workflow `.github/workflows/pr-checks.yml` (pytest + Ruff на `pull_request` в `main`).
-- Раздел «Тесты и проверки» в `README.md`, заметка `docs/lab4-ci.md`.
+- Единый `docker-compose.yaml` с сервисами **`app`** (штатный запуск) и **`tests`** (однократный pytest).
+- Multi-stage `backend/Dockerfile` (targets `app` / `tests`) и `backend/run_tests.sh`.
+- Таблица проверок обязательных FR в `docs/04-testing.md`.
+- Инструкция выпуска и демо-данных в `docs/05-deployment.md`.
+- CI/PR Checks запускают автотесты командой Compose.
 
-### Added (ранее)
+### Changed
 
-- Структура репозитория курса (docs/, adr/, diagrams/).
-- Паспорт проекта `docs/00-project.md` (лабораторная работа №1).
-- Корневой `README.md` с разделом «Запуск» и протоколом проверки.
-- Скрипт проверки работоспособности `scripts/smoke-check.ps1` / `scripts/smoke-check.sh`.
-- Файл `LICENSE` (MIT).
+- README: два режима запуска (`tests` / `app`), статусы требований обновлены до «проверено».
+- Сервис шлюза переименован в `app` (порт `127.0.0.1:8080`).
+- Удалён устаревший `docker-compose.yml` (заменён на `.yaml`).
+
+## [0.2.0] — 2026
+
+### Added
+
+- ЛР4: тесты контракта `POST /api/v1/cocktails/` (T-1 / T-2), `validate_file_meta`, workflow PR Checks.
+- ЛР5: протокол проверки 1Б, материалы CR-1.
+- ЛР1–3: паспорт, требования, контракт API, структура docs/.
 
 ## [0.1.0] — 2025
 

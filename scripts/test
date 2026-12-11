@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Точка входа автотестов для контейнера tests (ЛР6 / ЛР4).
+# Код завершения pytest пробрасывается вызывающему (Compose / CI).
+set -eu
+cd /app
+exec pytest -q --tb=short "$@"

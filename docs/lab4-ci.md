@@ -16,11 +16,15 @@
 Файл: `.github/workflows/pr-checks.yml`
 
 - Событие: `pull_request` в `main` (`opened`, `synchronize`, `reopened`)
-- Job `Backend tests` — pytest
-- Job `Ruff lint` — дополнительная проверка качества кода
+- Job **Compose tests** — `docker compose run --build --rm -T tests` (та же команда, что локально; ЛР6)
+- Job **Ruff lint** — дополнительная проверка качества кода
 
-Полный CI (включая frontend и Docker) по-прежнему в `.github/workflows/ci.yml`.
+Полный CI (включая frontend и сборку `app`) — `.github/workflows/ci.yml`.
 
 ## Локальный запуск
 
-См. раздел «Тесты и проверки» в корневом `README.md`.
+```bash
+docker compose run --build --rm -T tests
+```
+
+См. также раздел «Запуск» / «Тесты» в корневом `README.md`.

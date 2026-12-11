@@ -160,7 +160,7 @@
 
 #### NFR-5. Технологический стек
 
-Backend — **Python (FastAPI)**, frontend — **React (TypeScript)**, данные — **PostgreSQL**, файлы — **S3-совместимое хранилище** (см. `backend/`, `frontend/`, `docker-compose.yml`).
+Backend — **Python (FastAPI)**, frontend — **React (TypeScript)**, данные — **PostgreSQL**, файлы — **S3-совместимое хранилище** (см. `backend/`, `frontend/`, `docker-compose.yaml`).
 
 ---
 
