@@ -1,5 +1,5 @@
 # MixMaster smoke check: SPA + catalog API (2-3 steps).
-# Usage: after `docker compose up --build -d`, run:
+# Usage: after `docker compose up --build app` (or -d app), run:
 #   .\scripts\smoke-check.ps1
 # Optional: .\scripts\smoke-check.ps1 -BaseUrl http://localhost:8080
 

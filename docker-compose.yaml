@@ -1,10 +1,15 @@
-# Полный стек: Postgres, MinIO, FastAPI, Nginx (SPA + /api → backend).
-# Запуск: скопируйте .env.example → .env, затем: docker compose up --build -d
-# Веб: http://localhost:8080  |  MinIO API: :9000, консоль: :9001
+# MixMaster — один файл Compose для штатного запуска и автотестов (ЛР6).
 #
-# Presigned-ссылки S3 указывают на хост из S3_ENDPOINT_URL (внутри сети: minio:9000).
-# Чтобы браузер мог PUT в MinIO, добавьте в hosts: 127.0.0.1 minio
-# или поднимайте backend локально с S3_ENDPOINT_URL=http://127.0.0.1:9000
+# Штатный режим (сайт http://127.0.0.1:8080):
+#   docker compose up --build app
+#
+# Автотесты (однократный прогон, код выхода = результат pytest):
+#   docker compose run --build --rm -T tests
+#
+# Остановка:
+#   docker compose down
+#
+# Скопируйте .env.example → .env перед первым запуском app.
 
 name: mixmaster
 
@@ -27,10 +32,7 @@ services:
     networks: [mixmaster]
 
   minio:
-    # Официальные minio/minio сняты с Docker Hub/Quay (401 / access denied).
-    # alpine/minio — community mirror upstream RELEASE.* тегов.
     image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
-    # Community-образ по умолчанию не root — без этого падает с file access denied на /data.
     user: "0:0"
     restart: unless-stopped
     command: server /data --console-address ":9001"
@@ -40,15 +42,11 @@ services:
     environment:
       MINIO_ROOT_USER: mixmaster
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mixmaster_secret_change_me}
-      # CORS для presigned PUT/GET из браузера (без PutBucketCors — в части версий mc даёт NotImplemented).
       MINIO_API_CORS_ALLOW_ORIGIN: "*"
     volumes:
       - mixmaster_minio_data:/data
-    # Образ часто без curl/sh для CMD healthcheck — готовность проверяет minio-init
     networks: [mixmaster]
 
-  # minio/mc тоже недоступен; bucket создаём через aws-cli (S3 API).
-  # Скрипт встроен в compose: монтирование .sh с Windows даёт CRLF → «set: invalid option» в контейнере.
   minio-init:
     image: amazon/aws-cli:latest
     depends_on:
@@ -85,6 +83,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      target: app
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://mixmaster:${POSTGRES_PASSWORD:-mixmaster_db_dev}@db:5432/mixmaster
@@ -92,7 +91,6 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost,http://127.0.0.1,http://localhost:3000,http://127.0.0.1:3000}
       STORAGE_PROVIDER: s3
       S3_ENDPOINT_URL: http://minio:9000
-      # Хост:порт MinIO с машины пользователя (браузер не знает имя «minio» в Docker-сети)
       S3_PRESIGN_ENDPOINT_URL: http://127.0.0.1:9000
       S3_REGION: us-east-1
       S3_BUCKET: mixmaster
@@ -118,7 +116,8 @@ services:
       retries: 5
       start_period: 60s
 
-  gateway:
+  # Штатный вход для пользователя: SPA + proxy /api → backend.
+  app:
     build:
       context: .
       dockerfile: docker/Dockerfile.gateway
@@ -127,7 +126,7 @@ services:
         REACT_APP_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:8080}
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     depends_on:
       backend:
         condition: service_healthy
@@ -138,6 +137,22 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  # Однократный прогон автотестов (SQLite в контейнере, без Postgres/MinIO).
+  # Профиль test: `docker compose run tests` включает его автоматически.
+  tests:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: tests
+    environment:
+      DATABASE_URL: sqlite:////tmp/mixmaster_pytest.db
+      JWT_SECRET_KEY: test-jwt-secret-key-min-32-characters!!
+      STORAGE_PROVIDER: local
+      CORS_ORIGINS: http://test
+      PUBLIC_SITE_URL: http://test.example
+    networks: [mixmaster]
 
 networks:
   mixmaster:
